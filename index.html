@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Баба Алино: какво показват сателитите</title>
+<meta name="description" content="Над 100 сгради в гора край Варна, в защитена зона по „Натура 2000“. Сателитните снимки месец по месец.">
+<!-- Facebook preview. og:image must be a full web address: replace it once the page has one (see README.md). -->
+<meta property="og:title" content="Баба Алино: какво показват сателитите">
+<meta property="og:description" content="Над 100 сгради в гора край Варна, в защитена зона по „Натура 2000“. Сателитните снимки месец по месец.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="data/chayka/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main id="page">
+  <header class="band head">
+    <div class="topline">
+      <span class="brand">Forest Watch</span>
+      <div class="segmented" role="group" aria-label="Език / Language">
+        <button type="button" lang="bg" data-lang="bg">Български</button>
+        <button type="button" lang="en" data-lang="en">English</button>
+      </div>
+    </div>
+    <div class="titleline">
+      <h1 data-text="title"></h1>
+      <p class="intro" data-text="intro"></p>
+    </div>
+  </header>
+
+  <div class="band workspace both" id="workspace">
+    <section class="map-section" id="map-section">
+      <div class="map-toolbar">
+        <strong class="month-name" id="month-name" aria-live="polite"></strong>
+        <div class="buttons">
+          <div class="player">
+            <button type="button" class="play step" id="previous">‹</button>
+            <button type="button" class="play step" id="next">›</button>
+            <!-- Both labels share one cell, so the button is always as wide as the longer one. -->
+            <button type="button" class="play" id="play"><span class="label-play" data-text="play"></span><span class="label-stop" data-text="stop"></span></button>
+          </div>
+          <button type="button" class="outline" id="compare" data-text="compare"></button>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div class="panel" id="photo-panel">
+          <div class="panel-head">
+            <div class="segmented small" role="group" id="imagery"><strong data-text="photo"></strong></div>
+            <span class="muted" id="shot"></span>
+          </div>
+          <div class="hires-pick" id="hires-pick" hidden>
+            <label><span data-text="before"></span> <select id="hires-before"></select></label>
+            <label><span data-text="after"></span> <select id="hires-after"></select></label>
+          </div>
+          <div class="frame" id="photo-frame">
+            <svg id="photo-svg" class="map-svg" role="img">
+              <defs><clipPath id="before-clip"><rect id="before-rect" x="0" y="0" width="0" height="0"></rect></clipPath></defs>
+              <image id="photo-now" class="photo"></image>
+              <image id="photo-before" class="photo" clip-path="url(#before-clip)"></image>
+              <g id="hires-now"></g>
+              <g id="hires-before" clip-path="url(#before-clip)"></g>
+              <g id="owner-layers"></g>
+              <path class="edge" fill="none"></path>
+              <g id="patch-layers"></g>
+              <path class="pick" fill="none"></path>
+              <path class="chosen" fill="none"></path>
+              <path class="spot" fill="none"></path>
+            </svg>
+            <div class="compare-overlay" id="compare-overlay" hidden>
+              <div class="cut-line" aria-hidden="true"></div>
+              <div class="cut-knob" aria-hidden="true"><svg width="26" height="16" viewBox="0 0 28 16" fill="none" stroke="#14171C" stroke-width="2.5"><path d="M9 2 3 8l6 6M19 2l6 6-6 6"></path></svg></div>
+              <span class="tag left" id="shot-before"></span>
+              <span class="tag right" id="shot-after"></span>
+              <input type="range" min="0" max="100" value="50" id="cut" class="cover-range">
+            </div>
+            <div class="zoom"><button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">−</button></div>
+            <div class="scale" aria-hidden="true" id="scale"><span>200 м</span></div>
+          </div>
+          <p class="hires-credit muted" id="hires-credit" hidden></p>
+        </div>
+
+        <div class="panel" id="model-panel">
+          <div class="panel-head"><strong data-text="model"></strong><span class="muted" id="readout"></span></div>
+          <div class="frame" id="model-frame">
+            <canvas id="model-canvas" class="pixels"></canvas>
+            <svg id="model-svg" class="map-svg" role="img">
+              <path class="edge" fill="none"></path>
+              <path class="pick" fill="none"></path>
+              <path class="chosen" fill="none"></path>
+              <path class="spot" fill="none"></path>
+            </svg>
+            <div class="zoom"><button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">−</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="causes" role="group" id="causes-group">
+          <strong data-text="outputs"></strong>
+          <span id="cause-buttons"></span>
+          <button type="button" class="link" id="all-on" data-text="all"></button>
+          <button type="button" class="link" id="all-off" data-text="none"></button>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="owners-on"><span data-text="ownership"></span></label>
+          <label class="check"><input type="checkbox" id="edge-on" checked><span data-text="edge"></span></label>
+        </div>
+      </div>
+      <div class="owner-controls" id="owner-controls" hidden>
+        <div class="owner-legend" id="owner-legend" role="group"></div>
+        <label class="opacity"><span data-text="opacity"></span><input type="range" id="owner-opacity" min="5" max="100" value="35"></label>
+        <span class="muted" data-text="ownershipNote"></span>
+      </div>
+      <div class="legend" id="legend">
+        <span class="ramp-legend">0 %<span class="ramp" aria-hidden="true"></span>100 %</span>
+        <span class="not-forest"><span class="swatch" aria-hidden="true"></span><span data-text="notForest"></span></span>
+        <span class="note" data-text="modelNote"></span>
+      </div>
+    </section>
+
+    <section class="time-section card" id="time-section">
+      <div class="charts" id="charts">
+        <div class="year-lines" aria-hidden="true" id="year-lines"></div>
+        <div class="track" aria-hidden="true"><div class="track-done" id="track-done"></div><div class="track-knob" id="track-knob"></div></div>
+        <div class="year-labels" aria-hidden="true" id="year-labels"></div>
+        <div class="chart">
+          <div class="chart-head"><span data-text="c1"></span><span class="value" id="new-ha"></span></div>
+          <div class="chart-box"><svg viewBox="0 0 101 100" preserveAspectRatio="none" aria-hidden="true" id="bars"></svg><span class="chart-max" id="max-new"></span></div>
+        </div>
+        <div class="chart">
+          <div class="chart-head"><span data-text="c2"></span><span class="value" id="sum-ha"></span></div>
+          <div class="chart-box"><svg viewBox="0 0 101 100" preserveAspectRatio="none" aria-hidden="true"><path id="cum-area" fill="#F5A94C" fill-opacity="0.18"></path><path id="cum-line" fill="none" stroke="#F5A94C" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg><span class="chart-max" id="max-sum"></span></div>
+        </div>
+        <div class="cursor" aria-hidden="true" id="cursor"></div>
+        <input type="range" min="0" max="0" step="1" value="0" id="month" class="cover-range">
+      </div>
+      <p class="chart-note" data-text="chartNote"></p>
+    </section>
+
+    <section class="pixel-section" id="pixel-section">
+      <div class="pixel-head"><h2 data-text="pixelTitle"></h2><span class="muted" id="pixel-where"></span></div>
+      <div class="pixel-chart">
+        <div class="year-lines" aria-hidden="true" id="pixel-year-lines"></div>
+        <svg id="pixel-svg" viewBox="0 0 101 100" preserveAspectRatio="none" role="img"></svg>
+        <span class="chart-max">100 %</span>
+        <div class="cursor" aria-hidden="true" id="pixel-cursor"></div>
+      </div>
+      <div class="year-labels" aria-hidden="true" id="pixel-year-labels"></div>
+      <div class="pixel-legend" id="pixel-legend"></div>
+      <p class="chart-note" data-text="pixelNote"></p>
+    </section>
+
+    <aside class="side card" id="side">
+      <div class="side-head"><h2 id="sel-title"></h2><span class="muted" id="sel-when"></span></div>
+      <dl class="facts">
+        <dt data-text="cause"></dt><dd id="sel-cause"></dd>
+        <dt data-text="owner"></dt><dd id="sel-owner"></dd>
+        <dt data-text="plan"></dt><dd id="sel-plan"></dd>
+      </dl>
+      <div class="list">
+        <h3 id="list-title"></h3>
+        <div class="rows" id="rows"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="band story">
+    <div class="column">
+      <h2 data-text="events"></h2>
+      <ol class="events" id="events"></ol>
+    </div>
+    <div class="column">
+      <h2 data-text="numbers"></h2>
+      <dl class="numbers" id="numbers"></dl>
+      <div class="notes card">
+        <p class="strong" data-text="n1"></p><p data-text="n2"></p><p data-text="n3"></p><p data-text="n4"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="band foot" id="data"><div class="credits" id="credits"><strong>Forest Watch</strong></div></footer>
+</main>
+<p class="load-failed" id="load-failed" hidden></p>
+<script src="strings.js?v=7"></script>
+<!-- Raise ?v= after changing these files, so visitors' browsers fetch the new copies. -->
+<script src="app.js?v=7"></script>
+</body>
+</html>
